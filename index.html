@@ -1,1 +1,435 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAGEFLOW | Your Performance. Perfected.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0d0c14;color:white}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#14121f;border-right:1px solid #292438;padding:28px 16px;flex-shrink:0}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;margin-bottom:8px}.logo span{color:#a879ff}
+.tagline{font-size:10px;color:#89839c;letter-spacing:2px;margin-bottom:38px}
+.nav-label{font-size:10px;color:#777187;letter-spacing:2px;margin:24px 12px 12px}
+.nav button{width:100%;padding:14px 13px;margin:3px 0;border:0;border-radius:10px;background:transparent;color:#aaa4ba;text-align:left;font-size:14px;cursor:pointer}
+.nav button:hover,.nav button.active{background:#29213e;color:#c39aff}
+.main{flex:1;padding:35px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.top h1{font-size:27px}.status{color:#bba0ff;background:#211a32;padding:9px 14px;border-radius:20px;font-size:12px}
+.welcome{padding:30px;border-radius:18px;background:linear-gradient(120deg,#34205b,#192449,#301b42);margin-bottom:25px}
+.welcome h2{font-size:27px;margin-bottom:10px}.welcome p{color:#d2c7e7;font-size:14px}
+.section-title{font-size:18px;margin:28px 0 15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card,.panel,.feature{background:#171521;border:1px solid #2a2638;border-radius:15px;padding:21px}
+.card small{color:#9690a5;font-size:12px}.card h3{font-size:27px;margin-top:12px;color:#c09aff}
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.feature{cursor:pointer}.feature:hover{border-color:#9669e8;background:#1e192c}
+.feature .emoji{font-size:25px;margin-bottom:15px}.feature h3{font-size:16px;margin-bottom:8px}
+.feature p,.muted{font-size:13px;color:#9992a8;line-height:1.7}
+.page{display:none}.page.active{display:block}
+.panel{margin-top:18px}
+input,select{background:#0e0d17;border:1px solid #383247;border-radius:8px;padding:13px;color:white;width:100%;margin:10px 0}
+input[type=range]{accent-color:#a879ff}
+input[type=color]{height:50px;padding:5px}
+.action{background:#8856db;border:0;border-radius:9px;padding:12px 18px;color:white;font-weight:bold;cursor:pointer;margin:5px}
+.action:hover{background:#a878fa}
+.song-item{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px 0;border-bottom:1px solid #302b3b}
+.song-name{font-weight:bold;margin-bottom:5px}.song-artist{font-size:12px;color:#9992a8}
+.song-actions{display:flex;gap:5px}.delete{background:#35202a;color:#ff9eae;border:0;padding:9px 12px;border-radius:8px;cursor:pointer}
+.edit{background:#29213e;color:#c39aff;border:0;padding:9px 12px;border-radius:8px;cursor:pointer}
+.timeline{height:17px;background:#30283e;border-radius:20px;position:relative;margin:25px 0 12px;overflow:hidden}
+.timeline-break{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#a879ff,#ed62bd);border-radius:20px;width:30%;left:70%}
+.timeline-labels{display:flex;justify-content:space-between;color:#827b91;font-size:11px}
+.break-info{background:#211a32;border:1px solid #45345f;padding:16px;border-radius:10px;margin-top:18px}
+.color-preview{height:150px;border-radius:13px;margin:20px 0}
+.color-row{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.color-dot{width:43px;height:43px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer}
+.saved-plan{padding:14px 0;border-bottom:1px solid #302b3b}
+.stage-board{background:#100f19;border:1px solid #3b3150;border-radius:15px;padding:25px;margin:20px 0;display:flex;align-items:center;flex-direction:column}
+.stage-top{width:min(100%,420px);height:95px;background:#29213e;border:2px solid #9c72e9;border-radius:8px;display:flex;justify-content:space-around;align-items:center}
+.stage-runway{width:150px;height:220px;background:#29213e;border:2px solid #9c72e9;display:flex;flex-direction:column;align-items:center;justify-content:space-around}
+.stage-spot{width:35px;height:35px;border-radius:50%;border:2px solid #ffffff99;background:#66518c;cursor:pointer;color:white}
+.stage-spot.selected{background:#f05bb5}.stage-label{font-size:11px;color:#aaa4ba;margin:10px}
+.lyrics{font-size:34px;text-align:center;line-height:1.7;padding:40px 10px}
+.performance-screen{background:radial-gradient(circle at center,#292044,#100e19 75%);border:1px solid #46345e;border-radius:18px;min-height:440px;padding:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
+.performance-screen h2{font-size:clamp(25px,4vw,48px)}
+.performance-artist{color:#b9a8d6;font-size:17px}
+.performance-state{color:#c49aff;letter-spacing:3px;font-size:12px}
+.countdown{font-size:clamp(65px,12vw,120px);font-weight:900;color:#c39aff}
+.player-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0}
+.player-controls button{background:#302344;color:white;border:1px solid #634c86;border-radius:10px;padding:14px 20px;cursor:pointer;font-size:15px}
+.player-controls button.primary{background:#8856db}
+.progress-track{width:100%;height:7px;background:#383044;border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:#a879ff;width:0%}
+.performance-screen:fullscreen{border:0;border-radius:0;min-height:100vh;justify-content:center}
+.youtube-frame{width:100%;height:315px;border:0;border-radius:12px;background:#090811}
+@media(max-width:800px){.sidebar{width:190px}.main{padding:20px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.layout{display:block}.sidebar{width:100%}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto}.stats,.features{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="logo">STAGE<span>FLOW</span></div>
+<div class="tagline">YOUR PERFORMANCE. PERFECTED.</div>
+<div class="nav-label">WORKSPACE</div>
+<nav class="nav">
+<button class="active" onclick="showPage('dashboard',this)">◈ Dashboard</button>
+<button onclick="showPage('songs',this)">♫ Song Library</button>
+<button onclick="showPage('lighting',this)">✦ AI Lighting</button>
+<button onclick="showPage('dancebreak',this)">⚡ Dancebreak Creator</button>
+<button onclick="showPage('stage',this)">▦ Stage Mapper</button>
+<button onclick="showPage('sound',this)">◉ Sound Check</button>
+<button onclick="showPage('performance',this)">▶ Performance Mode</button>
+</nav>
+</aside>
+<main class="main">
+<div class="top"><h1 id="pageTitle">Dashboard</h1><div class="status">● PERSONAL STUDIO</div></div>
+
+<section class="page active" id="dashboard">
+<div class="welcome"><h2>Your stage. Your music. Your moment.</h2><p>Welcome to STAGEFLOW — your personal performance studio.</p></div>
+<div class="stats">
+<div class="card"><small>SONGS IN LIBRARY</small><h3 id="songCount">0</h3></div>
+<div class="card"><small>SAVED DANCEBREAKS</small><h3 id="breakCount">0</h3></div>
+<div class="card"><small>STUDIO FEATURES</small><h3>7</h3></div>
+<div class="card"><small>STAGE LAYOUT</small><h3>T</h3></div>
+</div>
+<h2 class="section-title">Your Studio</h2>
+<div class="features">
+<div class="feature" onclick="showPage('songs')"><div class="emoji">♫</div><h3>Song Library</h3><p>Organise your performance songs.</p></div>
+<div class="feature" onclick="showPage('lighting')"><div class="emoji">✦</div><h3>AI Lighting</h3><p>Plan colours and lighting moods.</p></div>
+<div class="feature" onclick="showPage('dancebreak')"><div class="emoji">⚡</div><h3>Dancebreak Creator</h3><p>Plan your dancebreak moments.</p></div>
+<div class="feature" onclick="showPage('stage')"><div class="emoji">▦</div><h3>Stage Mapper</h3><p>Plan your T-shaped stage.</p></div>
+</div>
+</section>
+
+<section class="page" id="songs">
+<h2 class="section-title">Add a Song</h2>
+<div class="panel">
+<input id="songTitle" placeholder="Song title"><input id="songArtist" placeholder="Artist">
+<button class="action" onclick="addSong()">+ Add Song</button><p class="muted" id="songMessage"></p>
+</div>
+<div class="panel"><h2 class="section-title" style="margin-top:0">Your Songs</h2>
+<input id="songSearch" placeholder="Search songs or artists..." oninput="renderSongs()">
+<select id="songSort" onchange="renderSongs()"><option value="newest">Recently added</option><option value="title">Song title A–Z</option><option value="artist">Artist A–Z</option></select>
+<p class="muted" id="emptySongs">Your song library is empty.</p><div id="songList"></div>
+</div>
+</section>
+
+<section class="page" id="lighting">
+<h2 class="section-title">AI Lighting Studio</h2><p class="muted">Design lighting moods for your performances.</p>
+<div class="panel"><h3>01 — Select a Song</h3><select id="lightSong"><option value="">Choose a song</option></select></div>
+<div class="panel"><h3>02 — Choose a Song Mood</h3>
+<select id="mood" onchange="lightingPlan()"><option>Energetic</option><option>Dreamy</option><option>Dramatic</option><option>Happy</option><option>Mysterious</option></select>
+<p class="muted" id="lightingResult"></p><div class="color-preview" id="colorPreview"></div><div class="color-row" id="colorDots"></div>
+</div>
+<div class="panel"><h3>03 — Custom Lighting Colour</h3><input type="color" id="customColor" value="#9b72f2" oninput="customLighting()"><p class="muted" id="customResult">Custom colour: #9b72f2</p></div>
+<div class="panel"><h3>04 — Dancebreak Lighting</h3><input type="color" id="danceColor" value="#f05bb5"><div class="color-preview" id="dancePreview" style="background:#f05bb5"></div></div>
+<div class="panel"><button class="action" onclick="saveLighting()">Save Lighting Plan</button><p class="muted" id="lightMessage"></p></div>
+<div class="panel"><h3>Saved Lighting Plans</h3><p class="muted" id="emptyLighting">No lighting plans saved yet.</p><div id="lightingList"></div></div>
+</section>
+
+<section class="page" id="dancebreak">
+<h2 class="section-title">Dancebreak Creator</h2><p class="muted">Choose exactly where you want your dancebreak to happen.</p>
+<div class="panel"><h3>01 — Select Your Song</h3><select id="danceSong"><option value="">Choose a song</option></select></div>
+<div class="panel"><h3>02 — Choose Your Dancebreak Position</h3>
+<div class="timeline"><div class="timeline-break" id="timelineBreak"></div></div>
+<div class="timeline-labels"><span>SONG START</span><span>DANCEBREAK</span><span>SONG END</span></div>
+<input type="range" min="0" max="100" value="70" id="dancePosition" oninput="updateTimeline()">
+<div class="break-info"><p>Dancebreak starts at: <strong id="positionValue">70%</strong></p><p class="muted">Dancebreak duration: 30 seconds</p></div>
+<button class="action" onclick="savePlacement()">Save Dancebreak Placement</button><p class="muted" id="danceMessage"></p>
+</div>
+<div class="panel"><h3>03 — Your Saved Dancebreaks</h3><p class="muted" id="emptyBreaks">You haven't saved any dancebreak placements yet.</p><div id="breakList"></div></div>
+</section>
+
+<section class="page" id="stage">
+<h2 class="section-title">T-Stage Mapper</h2>
+<div class="panel"><h3>Choose a Song</h3><select id="stageSong"><option value="">Choose a song</option></select>
+<h3>Choose What You're Marking</h3>
+<select id="stageMoment"><option value="Start">Starting position</option><option value="Dancebreak">Dancebreak position</option><option value="Ending">Ending position</option></select>
+<div class="stage-board"><div class="stage-label">BACK OF STAGE</div><div class="stage-top">
+<button class="stage-spot" data-position="Back Left" onclick="selectStagePosition(this)">BL</button>
+<button class="stage-spot" data-position="Back Centre" onclick="selectStagePosition(this)">BC</button>
+<button class="stage-spot" data-position="Back Right" onclick="selectStagePosition(this)">BR</button>
+</div><div class="stage-runway">
+<button class="stage-spot" data-position="Runway Top" onclick="selectStagePosition(this)">RT</button>
+<button class="stage-spot" data-position="Runway Middle" onclick="selectStagePosition(this)">RM</button>
+<button class="stage-spot" data-position="Runway End" onclick="selectStagePosition(this)">RE</button>
+</div><div class="stage-label">AUDIENCE</div></div>
+<p id="stageChoice" class="muted">No position selected yet.</p>
+<button class="action" onclick="saveStagePlan()">Save Stage Plan</button><p class="muted" id="stageMessage"></p>
+<h3 class="section-title">Saved Stage Plans</h3><div id="stageList"></div>
+</div>
+</section>
+
+<section class="page" id="sound">
+<h2 class="section-title">Sound Check</h2><div class="panel"><h3>Equipment Setup</h3><p class="muted">Mic - Speaker</p><p class="muted">Laptop (lyrics) - TV - Stereo</p></div>
+</section>
+
+<section class="page" id="performance">
+<h2 class="section-title">Performance Mode</h2>
+
+<div class="panel">
+<h3>YouTube Playlist</h3>
+<p class="muted">Paste a YouTube playlist link below to play it in STAGEFLOW.</p>
+<input id="youtubePlaylist" placeholder="Paste your YouTube playlist URL here">
+<button class="action" onclick="loadYouTubePlaylist()">Load Playlist</button>
+<p class="muted" id="youtubeMessage">No playlist loaded yet.</p>
+<div id="youtubePlayerContainer" style="display:none;margin-top:18px">
+<iframe id="youtubePlayer" class="youtube-frame"
+src=""
+title="STAGEFLOW YouTube Playlist"
+allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+allowfullscreen>
+</iframe>
+</div>
+</div>
+
+<div class="panel">
+<p class="muted">Choose a song from your library to prepare your performance.</p>
+<select id="performanceSong" onchange="selectPerformanceSong()"><option value="">Choose a song</option></select>
+<div class="performance-screen" id="performanceScreen">
+<div class="performance-state" id="performanceState">READY TO PERFORM</div>
+<h2 id="performanceTitle">STAGEFLOW</h2>
+<p class="performance-artist" id="performanceArtist">Your performance starts here.</p>
+<div class="countdown" id="countdown" style="display:none"></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<p class="muted" id="performanceInfo">Select a song to get started.</p>
+</div>
+<div class="player-controls">
+<button onclick="previousSong()">⏮ Previous</button>
+<button class="primary" onclick="togglePlay()" id="playButton">▶ Play</button>
+<button onclick="nextSong()">Next ⏭</button>
+<button onclick="stopPerformance()">■ Stop</button>
+</div>
+<button class="action" onclick="enterFullScreen()">Full Screen</button>
+<button class="action" onclick="exitFullScreen()">Exit Full Screen</button>
+<p class="muted" id="performanceMessage"></p>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+let songs=JSON.parse(localStorage.getItem('stageflowSongs')||'[]');
+let breaks=JSON.parse(localStorage.getItem('stageflowBreaks')||'[]');
+let lightingPlans=JSON.parse(localStorage.getItem('stageflowLighting')||'[]');
+let stagePlans=JSON.parse(localStorage.getItem('stageflowStagePlans')||'[]');
+let selectedStagePosition='';
+let currentSongIndex=0;
+let playing=false;
+let progress=0;
+let progressTimer=null;
+let countdownTimer=null;
+let countdownValue=0;
+let performancePhase='song';
+
+function showPage(page,button){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(page).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+if(button)button.classList.add('active');
+const titles={dashboard:'Dashboard',songs:'Song Library',lighting:'AI Lighting',dancebreak:'Dancebreak Creator',stage:'Stage Mapper',sound:'Sound Check',performance:'Performance Mode'};
+document.getElementById('pageTitle').textContent=titles[page];
+if(page==='dancebreak'){fillSongSelect('danceSong');renderBreaks();}
+if(page==='lighting'){fillSongSelect('lightSong');renderLighting();}
+if(page==='stage'){fillSongSelect('stageSong');renderStagePlans();}
+if(page==='performance'){
+fillSongSelect('performanceSong');
+}
+}
+function fillSongSelect(id){
+const select=document.getElementById(id),previous=select.value;
+select.innerHTML='<option value="">Choose a song</option>';
+songs.forEach(song=>{const option=document.createElement('option');option.value=song.id;option.textContent=song.title+' — '+song.artist;select.append(option);});
+if(songs.some(s=>String(s.id)===previous))select.value=previous;
+}
+function addSong(){
+const title=document.getElementById('songTitle').value.trim(),artist=document.getElementById('songArtist').value.trim();
+if(!title||!artist){document.getElementById('songMessage').textContent='Please enter both fields.';return;}
+songs.push({id:Date.now(),title,artist});localStorage.setItem('stageflowSongs',JSON.stringify(songs));
+document.getElementById('songTitle').value='';document.getElementById('songArtist').value='';
+document.getElementById('songMessage').textContent='Song added!';renderSongs();
+}
+function renderSongs(){
+const list=document.getElementById('songList');if(!list)return;
+const search=(document.getElementById('songSearch')?.value||'').toLowerCase();
+const sort=document.getElementById('songSort')?.value||'newest';
+let filtered=songs.filter(s=>s.title.toLowerCase().includes(search)||s.artist.toLowerCase().includes(search));
+if(sort==='title')filtered.sort((a,b)=>a.title.localeCompare(b.title));
+if(sort==='artist')filtered.sort((a,b)=>a.artist.localeCompare(b.artist));
+if(sort==='newest')filtered.sort((a,b)=>b.id-a.id);
+document.getElementById('songCount').textContent=songs.length;
+document.getElementById('emptySongs').style.display=filtered.length?'none':'block';
+list.innerHTML='';
+filtered.forEach(song=>{
+const row=document.createElement('div');row.className='song-item';
+const details=document.createElement('div');details.innerHTML='<div class="song-name"></div><div class="song-artist"></div>';
+details.children[0].textContent=song.title;details.children[1].textContent=song.artist;
+const remove=document.createElement('button');remove.className='delete';remove.textContent='Remove';
+remove.onclick=()=>{if(confirm('Remove this song?')){songs=songs.filter(s=>s.id!==song.id);localStorage.setItem('stageflowSongs',JSON.stringify(songs));renderSongs();}};
+row.append(details,remove);list.append(row);
+});
+}
+function updateTimeline(){
+const position=Number(document.getElementById('dancePosition').value);
+document.getElementById('positionValue').textContent=position+'%';
+document.getElementById('timelineBreak').style.left=position+'%';
+}
+function savePlacement(){
+const id=document.getElementById('danceSong').value;
+if(!id){document.getElementById('danceMessage').textContent='Choose a song first.';return;}
+const song=songs.find(s=>String(s.id)===id),position=Number(document.getElementById('dancePosition').value);
+breaks=breaks.filter(b=>b.songId!==song.id);
+breaks.push({id:Date.now(),songId:song.id,title:song.title,artist:song.artist,position,duration:30});
+localStorage.setItem('stageflowBreaks',JSON.stringify(breaks));renderBreaks();
+document.getElementById('danceMessage').textContent='Dancebreak placement saved.';
+}
+function renderBreaks(){
+const list=document.getElementById('breakList');if(!list)return;
+document.getElementById('breakCount').textContent=breaks.length;
+document.getElementById('emptyBreaks').style.display=breaks.length?'none':'block';list.innerHTML='';
+breaks.forEach(item=>{
+const row=document.createElement('div');row.className='song-item';
+const details=document.createElement('div');details.textContent=item.title+' — '+item.artist+' • '+item.position+'% • 30 seconds';
+const remove=document.createElement('button');remove.className='delete';remove.textContent='Remove';
+remove.onclick=()=>{breaks=breaks.filter(b=>b.id!==item.id);localStorage.setItem('stageflowBreaks',JSON.stringify(breaks));renderBreaks();};
+row.append(details,remove);list.append(row);
+});
+}
+const palettes={Energetic:['#9b72f2','#438ff5','#f05bb5'],Dreamy:['#a7c8ff','#bda4ff','#ffffff'],Dramatic:['#d52e55','#7b1fa2','#ffffff'],Happy:['#ff72a8','#ffbd59','#fff1a8'],Mysterious:['#31216e','#182b58','#a8a6c9']};
+function lightingPlan(){
+const mood=document.getElementById('mood').value,colours=palettes[mood];
+document.getElementById('lightingResult').textContent=mood+' lighting palette: '+colours.join(', ');
+document.getElementById('colorPreview').style.background='linear-gradient(120deg,'+colours.join(',')+')';
+const dots=document.getElementById('colorDots');dots.innerHTML='';
+colours.forEach(colour=>{const dot=document.createElement('button');dot.className='color-dot';dot.style.background=colour;dot.onclick=()=>{document.getElementById('customColor').value=colour;customLighting();};dots.append(dot);});
+}
+function customLighting(){
+const colour=document.getElementById('customColor').value;
+document.getElementById('customResult').textContent='Custom colour: '+colour;
+document.getElementById('colorPreview').style.background=colour;
+}
+document.getElementById('danceColor').addEventListener('input',()=>document.getElementById('dancePreview').style.background=document.getElementById('danceColor').value);
+function saveLighting(){
+const id=document.getElementById('lightSong').value;if(!id){document.getElementById('lightMessage').textContent='Choose a song first.';return;}
+const song=songs.find(s=>String(s.id)===id);
+lightingPlans=lightingPlans.filter(p=>p.songId!==song.id);
+lightingPlans.push({id:Date.now(),songId:song.id,title:song.title,artist:song.artist,mood:document.getElementById('mood').value,mainColor:document.getElementById('customColor').value,danceColor:document.getElementById('danceColor').value});
+localStorage.setItem('stageflowLighting',JSON.stringify(lightingPlans));document.getElementById('lightMessage').textContent='Lighting plan saved.';renderLighting();
+}
+function renderLighting(){
+const list=document.getElementById('lightingList');if(!list)return;
+document.getElementById('emptyLighting').style.display=lightingPlans.length?'none':'block';list.innerHTML='';
+lightingPlans.forEach(p=>{const row=document.createElement('div');row.className='saved-plan';row.textContent=p.title+' — '+p.mood+' | Main: '+p.mainColor+' | Dancebreak: '+p.danceColor;list.append(row);});
+}
+function updateStageSelection(){selectedStagePosition='';document.querySelectorAll('.stage-spot').forEach(b=>b.classList.remove('selected'));}
+function selectStagePosition(button){
+document.querySelectorAll('.stage-spot').forEach(b=>b.classList.remove('selected'));
+button.classList.add('selected');selectedStagePosition=button.dataset.position;
+document.getElementById('stageChoice').textContent='Selected position: '+selectedStagePosition;
+}
+function saveStagePlan(){
+const id=document.getElementById('stageSong').value,moment=document.getElementById('stageMoment').value;
+if(!id||!selectedStagePosition){document.getElementById('stageMessage').textContent='Choose a song and a stage position first.';return;}
+const song=songs.find(s=>String(s.id)===id);
+let plan=stagePlans.find(p=>p.songId===song.id);
+if(!plan){plan={id:Date.now(),songId:song.id,title:song.title,artist:song.artist};stagePlans.push(plan);}
+plan[moment]=selectedStagePosition;localStorage.setItem('stageflowStagePlans',JSON.stringify(stagePlans));
+document.getElementById('stageMessage').textContent='Stage position saved.';renderStagePlans();
+}
+function renderStagePlans(){
+const list=document.getElementById('stageList');if(!list)return;list.innerHTML='';
+stagePlans.forEach(p=>{const row=document.createElement('div');row.className='saved-plan';row.textContent=p.title+' | Start: '+(p.Start||'Not set')+' | Dancebreak: '+(p.Dancebreak||'Not set')+' | Ending: '+(p.Ending||'Not set');list.append(row);});
+}
+
+function selectPerformanceSong(){
+const id=document.getElementById('performanceSong').value;
+currentSongIndex=songs.findIndex(s=>String(s.id)===id);
+stopPerformance();
+if(currentSongIndex>=0)showPerformanceSong();
+}
+function showPerformanceSong(){
+const song=songs[currentSongIndex];if(!song)return;
+document.getElementById('performanceTitle').textContent=song.title;
+document.getElementById('performanceArtist').textContent=song.artist;
+document.getElementById('performanceInfo').textContent='Song '+(currentSongIndex+1)+' of '+songs.length+' • Audio is not connected yet.';
+document.getElementById('performanceSong').value=song.id;
+}
+function togglePlay(){
+if(!songs.length){document.getElementById('performanceMessage').textContent='Add a song to your Song Library first.';return;}
+if(currentSongIndex<0||!songs[currentSongIndex])currentSongIndex=0;
+if(playing){pausePerformance();return;}
+playing=true;document.getElementById('playButton').textContent='Ⅱ Pause';
+document.getElementById('performanceState').textContent='PERFORMANCE PREVIEW';
+document.getElementById('performanceMessage').textContent='Preview controls are running. Song audio is not connected yet.';
+progressTimer=setInterval(()=>{
+progress=Math.min(100,progress+0.2);
+document.getElementById('progressFill').style.width=progress+'%';
+if(progress>=100){pausePerformance();document.getElementById('performanceState').textContent='SONG PREVIEW ENDED';}
+},1000);
+}
+function pausePerformance(){
+playing=false;clearInterval(progressTimer);document.getElementById('playButton').textContent='▶ Play';
+document.getElementById('performanceState').textContent='PAUSED';
+}
+function stopPerformance(){
+pausePerformance();progress=0;document.getElementById('progressFill').style.width='0%';
+document.getElementById('performanceState').textContent='READY TO PERFORM';
+document.getElementById('countdown').style.display='none';
+}
+function nextSong(){
+if(!songs.length)return;stopPerformance();currentSongIndex=(currentSongIndex+1)%songs.length;showPerformanceSong();
+}
+function previousSong(){
+if(!songs.length)return;stopPerformance();currentSongIndex=(currentSongIndex-1+songs.length)%songs.length;showPerformanceSong();
+}
+function enterFullScreen(){
+const screen=document.getElementById('performanceScreen');
+if(screen.requestFullscreen)screen.requestFullscreen();
+}
+function exitFullScreen(){
+if(document.fullscreenElement)document.exitFullscreen();
+}
+
+/* YOUTUBE PLAYLIST PLAYER */
+function loadYouTubePlaylist(){
+const input=document.getElementById('youtubePlaylist');
+const message=document.getElementById('youtubeMessage');
+const container=document.getElementById('youtubePlayerContainer');
+const player=document.getElementById('youtubePlayer');
+
+const url=input.value.trim();
+const match=url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+
+if(!match){
+message.textContent='Please enter a valid YouTube playlist link containing a playlist ID.';
+container.style.display='none';
+player.src='';
+return;
+}
+
+const playlistId=match[1];
+player.src='https://www.youtube.com/embed/videoseries?list='+encodeURIComponent(playlistId);
+container.style.display='block';
+message.textContent='Playlist loaded. Use the YouTube player to choose and play songs.';
+localStorage.setItem('stageflowYouTubePlaylist',url);
+}
+
+/* RESTORE SAVED PLAYLIST */
+const savedYouTubePlaylist=localStorage.getItem('stageflowYouTubePlaylist');
+if(savedYouTubePlaylist){
+document.getElementById('youtubePlaylist').value=savedYouTubePlaylist;
+loadYouTubePlaylist();
+}
+
+renderSongs();
+renderBreaks();
+lightingPlan();
+renderLighting();
+renderStagePlans();
+</script>
+</body>
+</html>
